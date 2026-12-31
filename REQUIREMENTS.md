@@ -49,7 +49,7 @@ After import, provide a visual trim timeline with draggable start and end handle
 
 Trim playback stops at the selected end and cues the trim start for the next Play press. Pressing Play from outside the selection starts at the trim start. Pressing Play from within the selection resumes from that position.
 
-Apply the edit to every export. Keep audio synchronized and preserve pitch when speeding up or slowing down. Apply the frame-rate cap after changing speed, with speed-ups discarding frames as needed to avoid exceeding the source rate. The unrounded source duration still chooses how many versions to generate. During comparison, switch between original and edited timelines at the same point in the footage.
+Apply the edit to every export. Keep audio synchronized and preserve pitch when speeding up or slowing down. Apply the frame-rate cap after changing speed, with speed-ups discarding frames as needed to avoid exceeding the source rate. The unrounded source duration still chooses how many versions to generate. When switching edited previews, show the same source frame in each version, including Original. If the paused Original frame was dropped by the export, use the nearest retained frame for comparison.
 
 ## Launch checks
 

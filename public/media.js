@@ -40,6 +40,8 @@ export function describe(probe) {
     audioIndex: audio?.index ?? null,
     audioChannels: audio?.channels ?? null,
     fps: ratio(video.avg_frame_rate) || ratio(video.r_frame_rate),
+    startTime: start,
+    format: probe.format?.format_name ?? '',
     duration,
     videoEnd,
     hdr: ['smpte2084', 'arib-std-b67'].includes(video.color_transfer),

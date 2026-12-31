@@ -393,12 +393,37 @@ player.onloadedmetadata = () => {
   if (position?.playing) player.play().catch(() => {});
 };
 
+function frameAt(frames, time, timestamp) {
+  let first = 0;
+  let end = frames.length;
+  while (first < end) {
+    const middle = (first + end) >>> 1;
+    if (timestamp(frames[middle]) <= time + 0.000001) first = middle + 1;
+    else end = middle;
+  }
+  return Math.max(0, first - 1);
+}
+
 function comparisonPosition(deck) {
   const video = deck.players.get(deck.shown);
   if (!video) return deck.position;
+  const playing = !video.paused;
+  if (deck.frameMap) {
+    const { frames, sourceTimes } = deck.frameMap;
+    const time = deck.presented.get(video) ?? video.currentTime;
+    if (deck.shown !== original) {
+      const index = frameAt(frames, time, frame => frame.output);
+      return { index, time: frames[index].source, playing };
+    }
+    const sourceTime = sourceTimes[frameAt(sourceTimes, time, timestamp => timestamp)];
+    let index = frameAt(frames, sourceTime, frame => frame.source);
+    // Speed and frame-rate caps can drop source frames. Use the nearest one that survived.
+    if (index + 1 < frames.length && frames[index + 1].source - sourceTime < sourceTime - frames[index].source) index++;
+    return { index, time: video.currentTime, playing };
+  }
   const time = deck.shown === original ? video.currentTime :
     comparisonEdit.start + video.currentTime * comparisonEdit.speed;
-  return { time, playing: !video.paused };
+  return { time, playing };
 }
 
 function showComparisonFrame(deck, version) {
@@ -430,15 +455,26 @@ function prepareComparisonFrame(deck, version) {
     }
     return;
   }
-  if (!request && (version === deck.shown || deck.warmTime == null)) return;
+  if (!request && (version === deck.shown || !deck.warmPosition)) return;
   if (video.readyState < 1 || video.seeking) return;
+  const position = request ?? deck.warmPosition;
   const { start, end, speed } = comparisonEdit;
-  const sourceTime = Math.max(start, Math.min(end, request?.time ?? deck.warmTime));
-  const time = version === original ? sourceTime : (sourceTime - start) / speed;
-  const target = Math.min(time, Math.max(0, (video.duration || Infinity) - 0.001));
-  if (Math.abs(video.currentTime - target) > 0.001) {
+  const sourceTime = Math.max(start, Math.min(end, position.time));
+  let time = version === original ? sourceTime : (sourceTime - start) / speed;
+  const { frames, duration } = deck.frameMap ?? {};
+  if (frames) {
+    const index = position.index ?? 0;
+    const frame = frames[index];
+    const first = version === original ? frame.source : frame.output;
+    const last = version === original ? frame.sourceEnd : frames[index + 1]?.output ?? duration;
+    // Seek inside the sample's interval so timestamp rounding cannot land on the preceding frame.
+    time = first + Math.min(0.004, Math.max(0, (last - first) / 2));
+  }
+  const target = Math.max(0, Math.min(time, (video.duration || Infinity) - 0.000001));
+  if (deck.seekTargets.get(video) !== target && Math.abs(video.currentTime - target) > (frames ? 0.000001 : 0.001)) {
+    deck.seekTargets.set(video, target);
+    deck.presented.delete(video);
     video.currentTime = target;
-    // Some browsers resolve seeks to a nearby sample. Wait for its decoded frame.
     return;
   }
   if (!request || video.readyState < 2) return;
@@ -455,9 +491,10 @@ function prepareComparisonFrame(deck, version) {
   if (request.playing) video.play().catch(() => {});
 }
 
-function openComparison(versions) {
+function openComparison(versions, frameMap) {
   const controller = new AbortController();
-  const deck = { players: new Map(), controller, shown: original, position: { time: 0, playing: false } };
+  const deck = { players: new Map(), controller, frameMap, presented: new Map(), seekTargets: new Map(),
+    shown: original, position: { time: 0, playing: false } };
   comparison = deck;
   for (const version of versions) {
     const video = version === original ? player : document.createElement('video');
@@ -466,6 +503,20 @@ function openComparison(versions) {
     video.preload = 'auto';
     video.playsInline = true;
     video.hidden = false;
+    if (frameMap && video.requestVideoFrameCallback) {
+      let callback;
+      const observe = (_, { mediaTime }) => {
+        if (!video.seeking) deck.presented.set(video, mediaTime);
+        callback = video.requestVideoFrameCallback(observe);
+      };
+      callback = video.requestVideoFrameCallback(observe);
+      controller.signal.addEventListener('abort', () => video.cancelVideoFrameCallback(callback), { once: true });
+    }
+    video.addEventListener('seeking', () => {
+      deck.presented.delete(video);
+      if (deck.shown === version && !deck.request) deck.seekTargets.delete(video);
+    }, { signal: controller.signal });
+    video.addEventListener('play', () => deck.seekTargets.delete(video), { signal: controller.signal });
     for (const event of ['loadedmetadata', 'loadeddata', 'canplay', 'seeked', 'error']) {
       video.addEventListener(event, () => prepareComparisonFrame(deck, version), { signal: controller.signal });
     }
@@ -475,7 +526,7 @@ function openComparison(versions) {
         clearTimeout(deck.timer);
         deck.timer = setTimeout(() => {
           if (deck.request || deck.shown !== version || !video.paused || video.seeking) return;
-          deck.warmTime = comparisonPosition(deck).time;
+          deck.warmPosition = comparisonPosition(deck);
           for (const option of deck.players.keys()) prepareComparisonFrame(deck, option);
         }, 80);
       }, { signal: controller.signal });
@@ -496,7 +547,7 @@ function selectComparisonVersion(version) {
   if (deck.request?.version === version || (!deck.request && deck.shown === version)) return;
   deck.position = deck.request ?? comparisonPosition(deck);
   deck.request = { ...deck.position, version };
-  deck.warmTime = deck.request.playing ? null : deck.request.time;
+  deck.warmPosition = deck.request.playing ? null : deck.request;
   deck.players.get(deck.shown)?.pause();
   for (const option of deck.players.keys()) prepareComparisonFrame(deck, option);
 }
@@ -560,10 +611,10 @@ form.onsubmit = async event => {
   }, device);
   job = run;
   try {
-    const { outputs, screen } = await run.encode(source, info, selected, levels);
+    const { outputs, screen, frameMap } = await run.encode(source, info, selected, levels);
     if (job !== run) return;
     comparisonEdit = selected.edit;
-    showResults(goal, outputs, screen);
+    showResults(goal, outputs, screen, frameMap);
   } catch (error) {
     if (job !== run) return;
     panel('settings');
@@ -574,7 +625,7 @@ form.onsubmit = async event => {
   }
 };
 
-function showResults(goal, outputs, screen) {
+function showResults(goal, outputs, screen, frameMap) {
   const compare = outputs.length === 3;
   results = outputs.map(({ blob, crf }, index) => ({
     url: URL.createObjectURL(blob),
@@ -625,7 +676,7 @@ function showResults(goal, outputs, screen) {
     container.append(button);
   }
   panel('results', compare);
-  openComparison(versions);
+  openComparison(versions, frameMap);
   const selected = container.children[compare ? 2 : 1];
   selected.click();
   if (!compare) $('results').scrollIntoView({ block: 'nearest' });

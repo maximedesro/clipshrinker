@@ -7,6 +7,7 @@ const report = '/probe.json';
 const sample = '/sample.gray';
 const localInput = ['-protocol_whitelist', 'file'];
 const memoryFailure = /memory|allocation|array buffer|pthread|thread.*(?:create|resource)|aborted|unreachable/i;
+const frameLog = /\[showinfo@(source|output) .*?\]\s+n:\s*(\d+)\s+pts:\s*(-?\d+)/;
 
 const pageCache = new Map();
 
@@ -119,7 +120,9 @@ export class MediaJob {
       this.#engine = new FFmpeg();
       const engine = this.#engine;
       engine.on('log', ({ message }) => {
-        if (message !== 'Aborted()') this.#logs = (this.#logs + '\n' + message).slice(-16000);
+        if (message !== 'Aborted()' && !message.startsWith('[showinfo@')) {
+          this.#logs = (this.#logs + '\n' + message).slice(-16000);
+        }
       });
       const coreURL = new URL('ffmpeg-core.js', base).href;
       await Promise.race([interrupted, engine.load({
@@ -265,6 +268,14 @@ export class MediaJob {
     const groups = parallel ? [levels] : levels.map(crf => [crf]);
     const blobs = [];
     const segment = editSegment(source, settings);
+    const sourceFrames = [];
+    const outputFrames = [];
+    const captureFrame = ({ message }) => {
+      const frame = frameLog.exec(message);
+      if (!frame) return;
+      if (frame[1] === 'source') sourceFrames.push({ pts: Number(frame[3]), first: frame[2] === '0' });
+      else outputFrames.push(Number(frame[3]));
+    };
     for (const [groupIndex, group] of groups.entries()) {
       const offset = blobs.length;
       const files = group.map((_, index) => `/clipshrinker-${offset + index}.mp4`);
@@ -280,12 +291,15 @@ export class MediaJob {
         }
       };
       engine.on('progress', onProgress);
+      const captureFrames = segment.edited && groupIndex === 0;
+      if (captureFrames) engine.on('log', captureFrame);
       this.#logs = '';
       let status;
       let watchdog;
       let heartbeat;
       try {
-        const command = engine.exec(encodeArgs(source, settings, group, files, screen, this.threaded));
+        const command = engine.exec(encodeArgs(source, settings, group, files, screen, this.threaded,
+          'medium', captureFrames));
         if (parallel) {
           const stalled = new Promise((_, reject) => {
             heartbeat = () => {
@@ -307,6 +321,7 @@ export class MediaJob {
         clearTimeout(watchdog);
         if (heartbeat) engine.off('progress', heartbeat);
         engine.off('progress', onProgress);
+        if (captureFrames) engine.off('log', captureFrame);
       }
       if (status !== 0) {
         if (memoryFailure.test(this.#logs)) {
@@ -337,11 +352,42 @@ export class MediaJob {
         }
       }
     }
-    return { outputs: blobs, screen, parallel };
+    return { outputs: blobs, screen, parallel, frameMap: editedFrameMap(source, segment, sourceFrames, outputFrames) };
   }
 }
 
-export function encodeArgs(source, settings, levels, files, screen, threaded, preset = 'medium') {
+function editedFrameMap(source, segment, input, output) {
+  if (!output.length) return;
+  const firstInterval = 1 / (source.fps || 30) + 0.000001;
+  const base = source.timeBases[source.videoIndex];
+  const seek = source.startTime + segment.start;
+  // FFmpeg subtracts the input seek offset in the stream's native time base.
+  const offset = base ? Math.sign(seek) * Math.round(Math.abs(seek) / base) * base - source.startTime : segment.start;
+  // An MP4 or MOV can start with an empty edit. The browser uses the movie clock across that gap.
+  const movieStart = source.format.split(',').includes('mov') ? source.startTime : 0;
+  const sourceTimes = input.map(frame => movieStart + offset + frame.pts / 1e6);
+  const frames = [];
+  let index = 0;
+  for (const pts of output) {
+    while (index < input.length) {
+      const frame = input[index];
+      const retimed = frame.first && frame.pts / 1e6 <= firstInterval ? 0 : Math.trunc(frame.pts / segment.speed);
+      // The expression is evaluated in doubles by FFmpeg and truncated to AVTB ticks.
+      if (Math.abs(retimed - pts) <= 1) break;
+      index++;
+    }
+    if (index === input.length) return;
+    frames.push({
+      source: sourceTimes[index],
+      sourceEnd: sourceTimes[index + 1] ?? movieStart + segment.end,
+      output: Math.round(pts * 0.09) / 90_000,
+    });
+    index++;
+  }
+  return { frames, sourceTimes, duration: segment.duration };
+}
+
+export function encodeArgs(source, settings, levels, files, screen, threaded, preset = 'medium', captureFrames = false) {
   const { width, height, audio } = settings;
   const fps = frameRateCap(source, settings);
   const segment = editSegment(source, settings);
@@ -350,13 +396,16 @@ export function encodeArgs(source, settings, levels, files, screen, threaded, pr
   if (segment.edited) {
     const firstInterval = 1 / (source.fps || 30) + 0.000001;
     const timestamps = `if(eq(N,0)*lte(PTS*TB,${firstInterval}),0,PTS/${segment.speed})`;
-    filter.push(`trim=end=${segment.length}`, 'settb=AVTB', `setpts='${timestamps}'`);
+    filter.push(`trim=end=${segment.length}`, 'settb=AVTB');
+    if (captureFrames) filter.push('showinfo@source=checksum=0');
+    filter.push(`setpts='${timestamps}'`);
   }
   if (fps) {
     // Discard early frames while retaining presentation timestamps, including gaps in VFR media.
     const tolerance = segment.edited ? 0.000002 : 0.0000001;
     filter.push(`select='isnan(prev_selected_t)+gte(t-prev_selected_t,1/${fps}-${tolerance})'`);
   }
+  if (captureFrames) filter.push('showinfo@output=checksum=0');
   if (source.hdr) {
     filter.push('zscale=t=linear:npl=100', 'format=gbrpf32le', 'zscale=p=bt709',
       'tonemap=mobius:desat=2', 'zscale=t=bt709:m=bt709:r=tv', 'format=yuv420p');
@@ -379,7 +428,7 @@ export function encodeArgs(source, settings, levels, files, screen, threaded, pr
   }
   const graph = `[0:${source.videoIndex}]${filter.join(',')}` +
     (files.length > 1 ? `,split=${files.length}` : '') + branches.join('') + audioGraph;
-  const args = ['-v', 'warning', '-xerror', '-filter_threads', '1', '-filter_complex_threads', '1',
+  const args = ['-v', captureFrames ? 'info' : 'warning', '-xerror', '-filter_threads', '1', '-filter_complex_threads', '1',
     ...localInput, '-threads', String(threads)];
   if (segment.start > 0) args.push('-ss', String(segment.start));
   args.push('-i', input, '-filter_complex', graph);

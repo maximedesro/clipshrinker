@@ -56,6 +56,10 @@ Chrome 159 and Playwright WebKit 27.2 used a generated local video with simulate
 
 The trim restart follow-up used mouse clicks on the native Play buttons in Chrome 159 and Playwright WebKit 27.2. Both reused a generated local clip with simulated import and export states. Repeated playback after a trim stop, after a 0.12-second selection at 3×, and after reaching the natural end of a trimmed video each produced one play and one pause. The trim start was already cued before each restart, and no seek occurred between Play and Pause.
 
+## Edited preview frame matching
+
+`FOLD_EDITS=1` generates variable-frame-rate fixtures with a unique brightness on each frame and encodes them with the production FFmpeg.wasm cores. In Chrome 159 and Playwright WebKit 27.2 on macOS arm64, the test reads the paused frames from the browser and compares all three compressed versions with Original near the start, in the middle, at the end and after a backward seek. It covers a first frame moved to time zero, a delayed first frame after a timestamp gap, a coarse 1/12-second input time base, an MP4 with a 250 ms empty edit at the beginning and the nearest-frame behavior when Original pauses on a discarded frame. The test reproduced the Original mismatch on the previous code.
+
 ## Production release
 
 The Cloudflare Worker `clipshrinker` serves [clipshrinker.com](https://clipshrinker.com/) as a custom domain. The deployed Worker version is `b6c70586-02ac-40f2-9c80-79c6a64d0d2e`. The release passed the Chrome regression suite locally, including playback, comparison, downloads and trim and speed exports.

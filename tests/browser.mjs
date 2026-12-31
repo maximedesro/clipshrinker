@@ -380,7 +380,10 @@ async function exercise() {
     if (browserName === 'chrome') assert.equal(wasm.length, 1, 'warm engine should use the asset cache');
     assert.ok(wasm.length <= 3, 'at most one fetch per page load when storage is unavailable');
   }
-  if (process.env.FOLD_EDITS === '1') await checkEdits(page, net);
+  if (process.env.FOLD_EDITS === '1') {
+    await checkEdits(page, net);
+    await checkComparisonFrames(page, net);
+  }
   if (process.env.FOLD_SCREENS === '1') await checkScreens(page, net);
   if (process.env.FOLD_LARGE === '1') await checkLarge(page, net);
   if (process.env.FOLD_FORMATS === '1') await checkFormats(page, net);
@@ -396,11 +399,118 @@ async function exercise() {
     await getDownloads(narrow.page, 'single-thread', [26, 29, 32], {
       width: 320, height: 180, fps: 12, duration: 4, audio: false,
     });
-    if (process.env.FOLD_EDITS === '1') await checkEdits(narrow.page, narrow.net, true);
+    if (process.env.FOLD_EDITS === '1') {
+      await checkEdits(narrow.page, narrow.net, true);
+      await checkComparisonFrames(narrow.page, narrow.net);
+    }
     narrow.net.verify();
     await narrow.context.close();
     if (browserName === 'chrome') await checkRecovery(url);
   }
+}
+
+async function checkComparisonFrames(page, net) {
+  // Every source frame has a unique brightness, with long gaps in the presentation timeline.
+  const fixtures = [[12288, 0], [12, 0], [12288, 0.25]];
+  for (const [timeBase, offset] of fixtures) {
+    ffmpeg('-f', 'lavfi', '-i', 'color=gray:size=96x64:rate=12', '-frames:v', '18',
+      '-vf', "geq=lum='25+10*N':cb=128:cr=128,setpts='(N+4*gte(N,4)+6*gte(N,11))/12/TB'",
+      '-fps_mode', 'vfr', '-c:v', 'libx264', '-crf', '10',
+      '-output_ts_offset', String(offset), '-video_track_timescale', String(timeBase),
+      fixture(`frame-markers-${timeBase}-${offset}.mp4`));
+  }
+  const buttons = page.locator('#versions button');
+  const labels = ['Original', 'Best quality', 'Balanced', 'Smallest'];
+  const visible = page.locator('video[controls][data-preview]');
+  const readFrame = (first = false) => visible.evaluate(async (video, first) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d');
+    const deadline = performance.now() + 1000;
+    let marker;
+    do {
+      await new Promise(requestAnimationFrame);
+      context.drawImage(video, 0, 0, 1, 1);
+      marker = context.getImageData(0, 0, 1, 1).data[0];
+    } while (first && (marker < 53 || marker > 69) && performance.now() < deadline);
+    return marker;
+  }, first);
+  const seek = (time, relative = false) => visible.evaluate((video, { time, relative }) =>
+    new Promise((resolve, reject) => {
+      let decoded = false;
+      let sought = false;
+      let settle;
+      const finish = () => {
+        clearTimeout(settle);
+        clearTimeout(timer);
+        video.cancelVideoFrameCallback(callback);
+        resolve();
+      };
+      const timer = setTimeout(() => reject(new Error('The comparison video did not finish seeking')), 5000);
+      const callback = video.requestVideoFrameCallback(() => {
+        decoded = true;
+        if (sought) finish();
+      });
+      video.addEventListener('seeked', () => {
+        sought = true;
+        if (decoded) finish();
+        // Seeking within the same sample need not present a new video frame.
+        else settle = setTimeout(finish, 300);
+      }, { once: true });
+      video.currentTime = relative ? video.duration * time : time;
+    }), { time, relative });
+  const select = async index => {
+    await buttons.nth(index).click();
+    await page.waitForFunction(label => {
+      const video = document.querySelector('video[controls][data-preview]');
+      return video?.dataset.preview === label && !video.seeking && video.readyState >= 2 && video.paused;
+    }, labels[index]).catch(async error => {
+      const states = await page.locator('video[data-preview]').evaluateAll(videos => videos.map(video =>
+        [video.dataset.preview, video.controls, video.currentTime, video.readyState, video.seeking, video.paused]));
+      throw new Error(`Could not select ${labels[index]}: ${JSON.stringify(states)}`, { cause: error });
+    });
+  };
+  for (const [timeBase, start, offset] of [[12288, 0.48, 0], [12288, 0.61, 0], [12, 0.61, 0], [12288, 0.61, 0.25]]) {
+    await removeVideo(page);
+    await importVideo(page, `frame-markers-${timeBase}-${offset}.mp4`, 3);
+    await page.locator('#editor summary').click();
+    for (const [id, value] of [['startTime', start], ['endTime', offset ? 1.9 : 2.26]]) {
+      await page.locator('#' + id).fill(String(value));
+      await page.locator('#' + id).press('Tab');
+    }
+    await page.locator('#customSpeed').fill('2');
+    await startEncode(page, 3);
+    await select(0);
+    await seek(0.68 + offset);
+    const firstMarker = await readFrame(true);
+    assert.ok(firstMarker >= 53 && firstMarker <= 69,
+      `Expected the first source marker at time base 1/${timeBase}, trim ${start}, offset ${offset}: got ${firstMarker}`);
+    await select(2);
+    assert.ok(Math.abs(await readFrame(true) - firstMarker) <= 4, 'Expected the same first frame in Balanced');
+    for (const fraction of [0.23, 0.51, 0.98, 0.51]) {
+      await seek(fraction, true);
+      const expected = await readFrame();
+      assert.ok(expected > 25, `Expected a visible marker at ${start}, ${fraction}: ${expected}`);
+      for (const choice of [0, 1, 3, 2]) {
+        await select(choice);
+        const actual = await readFrame();
+        assert.ok(Math.abs(actual - expected) <= 4,
+          `Time base 1/${timeBase}, trim ${start}, playback fraction ${fraction}, ${labels[choice]}: got ${actual}, expected ${expected}`);
+      }
+    }
+    await select(0);
+    await seek(0.77 + offset);
+    assert.ok(Math.abs(await readFrame() - firstMarker) > 4, 'Expected a frame discarded by the export');
+    for (const choice of [2, 0]) {
+      await select(choice);
+      const actual = await readFrame();
+      assert.ok(Math.abs(actual - firstMarker) <= 4,
+        `Expected the nearest retained frame in ${labels[choice]} at time base 1/${timeBase}, trim ${start}: got ${actual}, expected ${firstMarker}`);
+    }
+    await page.locator('#back').click();
+  }
+  net.verify();
+  console.log('Frame markers matched across Original and all three trimmed versions');
 }
 
 async function checkEdits(page, net, sequential = false) {
