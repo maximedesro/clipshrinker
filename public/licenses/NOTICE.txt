@@ -5,3 +5,7 @@ ClipShrinker uses @ffmpeg/core 0.12.10 and @ffmpeg/core-mt 0.12.10,
 compiled from FFmpeg and its bundled libraries with GPL support.
 The cores are licensed under GPL-2.0-or-later. See GPL-2.0.txt.
 Upstream project: https://github.com/ffmpegwasm/ffmpeg.wasm
+
+ClipShrinker self-hosts the Latin webfont for Bricolage Grotesque from Google Fonts.
+The font is licensed under the SIL Open Font License 1.1. See Bricolage-Grotesque-OFL.txt.
+Upstream project: https://github.com/ateliertriay/bricolage

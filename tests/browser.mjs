@@ -82,7 +82,7 @@ function watchNetwork(context, origin) {
         if (url.protocol === 'blob:') continue;
         assert.equal(url.origin, origin);
         assert.equal(url.search, '');
-        assert.match(url.pathname, /^\/(?:$|(?:app|engine|encoder-worker|settings|media)\.js$|style\.css$|film\.svg$|favicon\.ico$|engine\/)/);
+        assert.match(url.pathname, /^\/(?:$|(?:app|engine|encoder-worker|settings|media)\.js$|style\.css$|film\.svg$|favicon\.ico$|fonts\/bricolage-grotesque-latin-v10\.woff2$|engine\/)/);
         assert.ok(!request.url.includes('private-fixture'));
       }
     },

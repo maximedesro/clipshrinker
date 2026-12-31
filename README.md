@@ -83,4 +83,4 @@ The production zone uses Always Use HTTPS. The HTML response headers prevent Clo
 
 ## License
 
-ClipShrinker’s original code, documentation, and artwork are available under the [MIT License](LICENSE). FFmpeg.wasm and its bundled dependencies retain their own licenses. The FFmpeg.wasm wrapper is MIT and the encoder builds are GPL-2.0-or-later. See the [third-party notices](public/licenses/NOTICE.txt) and the [published corresponding source](https://clipshrinker.com/licenses/ffmpeg-source/).
+ClipShrinker’s original code, documentation, and artwork are available under the [MIT License](LICENSE). FFmpeg.wasm and its bundled dependencies retain their own licenses. The FFmpeg.wasm wrapper is MIT and the encoder builds are GPL-2.0-or-later. The self-hosted Bricolage Grotesque webfont uses the [SIL Open Font License 1.1](public/licenses/Bricolage-Grotesque-OFL.txt). See the [third-party notices](public/licenses/NOTICE.txt) and the [published corresponding source](https://clipshrinker.com/licenses/ffmpeg-source/).

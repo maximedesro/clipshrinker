@@ -1,11 +1,17 @@
+@font-face{
+ font-family:"Bricolage Grotesque";
+ src:url("/fonts/bricolage-grotesque-latin-v10.woff2") format("woff2");
+ font-style:normal;font-weight:650 800;font-display:swap
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{--blue:#3853e6;--muted:#616b82;--line:#dce1eb;accent-color:var(--blue);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#161d34;background:#f7f8fc}
 body,h1,h2,p,fieldset{margin:0}
 header{background:white;border-bottom:1px solid #e6e9f1}
 nav,main{width:min(1080px,92%);margin:auto}
-nav,.row,button,.brand,.local,footer,footer span,i{display:flex;align-items:center;gap:9px}
+nav,.row,button,.brand,.local,.output-note,.output-note span,i{display:flex;align-items:center;gap:9px}
 nav{height:76px}
+h1,h2,.brand{font-family:"Bricolage Grotesque",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 .brand{font-size:27px;letter-spacing:-1.3px;font-weight:750;margin-right:auto}
 .local{color:#536179;font-size:14px;padding-right:21px;margin-right:10px;border-right:1px solid var(--line)}
 .local i{color:#138565}
@@ -25,9 +31,9 @@ h1{font-size:clamp(34px,4vw,46px);line-height:1.14;letter-spacing:-.05em}
 #drop img{max-width:90%;margin:-12px 0 12px}
 h2{font-size:22px;letter-spacing:-.035em}
 #drop h2{font-size:25px}
-p,small,footer{color:var(--muted)}
+p,small,.output-note{color:var(--muted)}
 #drop p{margin:4px 0 23px}
-small,footer{font-size:13px}
+small,.output-note{font-size:13px}
 #drop small{margin-top:19px}
 .primary,.secondary{background:var(--blue);color:white;border-radius:11px;height:50px;font-size:16px;font-weight:600;padding:0 25px;box-shadow:0 3px 5px #354ee422}
 .primary:hover:not(:disabled){background:#293fc9;color:white}
@@ -37,7 +43,7 @@ button:disabled{cursor:not-allowed}
 .secondary{background:white;color:var(--blue);border:1px solid var(--line)}
 .wide{width:100%}
 aside,dialog{padding:28px}
-.row,footer{justify-content:space-between}
+.row,.output-note{justify-content:space-between}
 #reset{color:var(--muted);font-weight:450;gap:5px}
 #reset i svg{width:16px}
 fieldset{padding:0;border:0;min-width:0;margin:24px 0 22px}
@@ -67,8 +73,24 @@ input[type=number]{cursor:text}
 #tune[open] #override{display:none}
 #quality,progress{display:block;width:100%;margin:10px 0}
 #tune small{font-weight:400}
-footer{margin-top:21px;padding:0 3px}
-footer b{font-weight:550;color:#424c64}
+.output-note{margin-top:21px;padding:0 3px}
+.output-note b{font-weight:550;color:#424c64}
+.video-guide{
+ max-width:760px;margin:clamp(56px,9vw,104px) auto 0;padding:clamp(26px,5vw,48px) 0 16px;
+ border-top:1px solid var(--line);font-size:16px;line-height:1.65;color:#424c64
+}
+.video-guide h2{font-size:clamp(25px,4vw,34px);line-height:1.17;color:#161d34}
+.video-guide h3{font-size:17px;line-height:1.35;margin:23px 0 0;color:#161d34}
+.video-guide p{margin-top:11px;color:inherit}
+.video-guide section,.video-guide>p:last-child{margin-top:36px}
+.video-guide ol{margin:16px 0 0;padding-left:1.6em}
+.video-guide li+li{margin-top:8px}
+.video-guide a{color:#304add;text-underline-offset:3px}
+.video-guide table{width:100%;margin:18px 0;border-collapse:collapse;text-align:left;font-size:clamp(13px,2vw,15px);line-height:1.45}
+.video-guide th,.video-guide td{padding:9px clamp(5px,1.8vw,14px);vertical-align:top;border-bottom:1px solid var(--line)}
+.video-guide thead{background:#eff2ff;color:#161d34}
+.video-guide tbody th{color:#161d34}
+.video-guide code{padding:1px 4px;border-radius:4px;background:#ebeff7;font-size:.85em}
 dialog{width:min(440px,90%)}
 dialog::backdrop{background:#10193466}
 dialog p,#working p,#summary{margin-top:16px}
@@ -100,7 +122,7 @@ progress{margin:20px auto 36px}
  #drop{padding:20px 4px}#drop img{height:106px;margin:-5px 0 4px}
  #drop h2{font-size:21px}#drop p{margin:2px 0 14px;font-size:14px}#drop small{margin-top:14px;font-size:12px}
  fieldset{margin-top:16px}.options span{height:72px}
- footer{flex-direction:column}select,input[type=number]{font-size:16px}
+ .output-note{flex-direction:column}select,input[type=number]{font-size:16px}
 }
 #outputSize,#resourceHint,#error{font-size:13px}
 #outputSize:not(:empty),#resourceHint:not(:empty){margin-top:8px}
@@ -108,7 +130,7 @@ progress{margin:20px auto 36px}
 #retry{justify-content:flex-start;color:var(--blue)}
 
 body.comparing{overflow:hidden}
-.comparing header,.comparing h1,.comparing .lead,.comparing footer,
+.comparing header,.comparing h1,.comparing .lead,.comparing .output-note,.comparing .video-guide,
 .comparing #media>.row,.comparing #meta,.comparing #view,.comparing #summary{display:none}
 .visually-hidden,.comparing #compareTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .comparing main{width:100%;max-width:none;padding:0}

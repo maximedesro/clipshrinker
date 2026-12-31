@@ -43,6 +43,10 @@ Preload local comparison versions and prepare the corresponding frames when play
 
 If the browser cannot play the original but the local compressor can read it, explain why Original is unavailable and continue compression. Keep the compressed previews and downloads available.
 
+## Homepage typography and guide
+
+Self-host Bricolage Grotesque for the brand and H1 and H2 headings. Keep the guide to web video compression below the output format row on the homepage. Include sources for guidance on playback, transfer costs, and replacing animated GIFs with video. Keep the guide out of the full-screen comparison view.
+
 ## Trim and speed
 
 After import, provide a visual trim timeline with draggable start and end handles, a playhead and editable times. Default to the full clip at 1× speed. Offer a speed slider from 0.5× to 3× and a numeric field from 0.1× to 100×. Show the expected edited duration. Preview the edit within the supported inline speed range and indicate when the export will use a different speed.
