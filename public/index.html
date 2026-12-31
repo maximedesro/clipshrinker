@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClipShrinker — Compress video in your browser</title>
+<meta name="description" content="Compress, trim, and compare videos in your browser. Export H.264 MP4 files without uploading your video.">
+<link rel="canonical" href="https://clipshrinker.com/">
+<link rel="icon" href="film.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><nav>
+  <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#4059ee" d="M3 4Q3 0 7 2L32 16Q36 18 32 20L7 34Q3 36 3 32Z"/><path fill="#91b7ff" d="M3 4Q3 0 7 2L22 10.5 3 21Z"/><path fill="#2338be" d="M3 21 22 10.5 14 27 3 33Z"/></svg>ClipShrinker</div>
+  <span class="local"><i data-icon="lock"></i> Runs locally</span>
+  <button id="help"><i data-icon="help"></i>How it works</button>
+</nav></header>
+<main>
+<h1>Video compressor</h1>
+<p class="lead">Make videos smaller for the web. Your files stay on your device.</p>
+<div class="workspace">
+<section class="source">
+  <input id="file" type="file" hidden>
+  <div id="drop">
+    <img src="film.svg" width="250" height="160" alt="">
+    <h2>Drop your video here</h2>
+    <p>or select a file from your device</p>
+    <button class="primary" id="choose"><i data-icon="folder"></i>Choose video</button>
+    <small>MP4, MOV, WebM, MKV, AVI and more</small>
+  </div>
+  <div id="media" hidden>
+    <div class="row"><strong id="filename"></strong><button id="remove" aria-label="Remove video"><i data-icon="x"></i></button></div>
+    <div class="screen"><video controls playsinline preload="metadata"></video><span id="loading" role="status">Reading video…</span></div>
+    <p id="meta" role="status"></p>
+    <p id="view"></p>
+    <details id="editor" hidden>
+      <summary>Trim and speed <output id="editDuration"></output></summary>
+      <div id="trimTimeline" class="trim-timeline" role="group" aria-label="Trim selection">
+        <div class="trim-track" aria-hidden="true"><span></span></div>
+        <div class="trim-position" aria-hidden="true"></div>
+        <input type="range" id="trimIn" aria-label="Trim start" min="0" step="any">
+        <input type="range" id="trimOut" aria-label="Trim end" min="0" step="any">
+      </div>
+      <div class="fields edit-fields">
+        <label>Start (seconds)<input type="number" id="startTime" min="0" step="any" inputmode="decimal"></label>
+        <label>End (seconds)<input type="number" id="endTime" min="0" step="any" inputmode="decimal"></label>
+      </div>
+      <div class="speed-fields">
+        <label for="speed">Speed</label>
+        <label class="speed-number"><span class="visually-hidden">Custom speed multiplier</span><input type="number" id="customSpeed" form="settings" min="0.1" max="100" step="any" value="1" required inputmode="decimal">×</label>
+        <input type="range" id="speed" min="0.5" max="3" step="any" value="1">
+        <small class="row speed-limits" aria-hidden="true"><span>0.5×</span><span>3×</span></small>
+      </div>
+      <p id="editHint" role="status"></p>
+    </details>
+    <button type="button" id="retry" hidden>Retry reading video</button>
+  </div>
+</section>
+<aside>
+  <form id="settings">
+    <div class="row"><h2>Settings</h2><button type="button" id="reset"><i data-icon="reset"></i>Reset</button></div>
+    <fieldset><legend>Compression priority</legend>
+    <div class="options">
+      <label><input type="radio" name="goal" value="0"><span><i data-icon="diamond"></i>Quality</span></label>
+      <label><input type="radio" name="goal" value="1" checked><span><i data-icon="sliders"></i>Balanced</span></label>
+      <label><input type="radio" name="goal" value="2"><span><i data-icon="shrink"></i>File size</span></label>
+    </div>
+    <p id="hint" aria-live="polite"></p>
+    </fieldset>
+    <details id="tune" hidden>
+      <summary>Advanced settings<span id="override"></span></summary>
+      <div class="row"><label for="quality">Compression strength</label><output for="quality" id="crf"></output></div>
+      <input type="range" id="quality" step="0.1">
+      <small class="row">Better quality<span>Smaller file</span></small>
+    </details>
+    <div class="fields">
+      <label>Resolution<select id="resolution"><option value="0">Original</option><option>1440p</option><option selected>1080p</option><option>720p</option><option>480p</option><option value="-1">Custom</option></select></label>
+      <label>Frame rate<select id="rate"><option value="0">Original</option><option>60 fps</option><option selected>30 fps</option><option>24 fps</option><option value="-1">Custom</option></select></label>
+      <label hidden>Short side (px)<input type="number" min="2" step="2" id="pixels" required></label>
+      <label hidden>Custom fps<input type="number" min="0.01" step="any" id="fps" required></label>
+    </div>
+    <p id="outputSize" aria-live="polite"></p>
+    <p id="resourceHint"></p>
+    <label class="row sound"><i data-icon="audio"></i><span id="soundText">Keep audio</span><input type="checkbox" id="sound" role="switch"></label>
+    <p id="error" role="status"></p>
+    <button class="primary wide" id="compress" disabled>Compress video<i data-icon="arrow"></i></button>
+  </form>
+  <section hidden id="working"><h2>Compressing video</h2><p id="stage" role="status"></p><progress max="100" value="0" aria-label="Compression progress"></progress><button id="cancel" class="secondary wide">Cancel</button></section>
+  <section hidden id="results" aria-labelledby="compareTitle"><h2 id="compareTitle">Compare versions</h2><p id="summary"></p><div id="versions"></div><button disabled class="primary wide" id="download">Download MP4</button><button id="back" class="wide">Back to settings</button></section>
+</aside>
+</div>
+<footer><span><i data-icon="film"></i>Output &nbsp; <b>MP4 · H.264</b></span><span>Processing stays on this device</span></footer>
+</main>
+<dialog aria-labelledby="how"><div class="row"><h2 id="how">How it works</h2><button id="close" aria-label="Close"><i data-icon="x"></i></button></div>
+<p>Choose a video and a priority. Quality favors detail, File size favors smaller files, and Balanced aims for both.</p>
+<p>Up to 3 minutes, compare three versions around your priority. Longer clips produce one result using your priority. Open Advanced settings to fine-tune compression.</p>
+<p>ClipShrinker downloads its video engine when you first select a file. Compression runs in your browser. Some inputs can be compressed even when your browser cannot play the original.</p>
+<p><a href="licenses/" target="_blank" rel="noopener">Engine licenses and source code</a></p></dialog>
+</body></html>

@@ -1,0 +1,27 @@
+{
+  "dependencies": {
+    "@ffmpeg/core": "0.12.10",
+    "@ffmpeg/core-mt": "0.12.10",
+    "@ffmpeg/ffmpeg": "0.12.15"
+  },
+  "name": "clipshrinker",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prepare:engine": "node scripts/prepare-engine.mjs",
+    "dev": "npm run prepare:engine && node scripts/serve.mjs",
+    "test": "node --test tests/settings.test.mjs",
+    "test:browser": "npm run prepare:engine && node tests/browser.mjs",
+    "deploy:check": "npm run prepare:engine && npm run prepare:sources && wrangler deploy --dry-run",
+    "prepare:sources": "node scripts/prepare-sources.mjs",
+    "deploy": "npm run prepare:engine && npm run prepare:sources && wrangler deploy"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "wrangler": "4.169.1"
+  }
+}

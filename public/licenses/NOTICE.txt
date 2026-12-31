@@ -1,0 +1,7 @@
+ClipShrinker uses @ffmpeg/ffmpeg 0.12.15 under the MIT License.
+See ffmpeg-wasm-MIT.txt.
+
+ClipShrinker uses @ffmpeg/core 0.12.10 and @ffmpeg/core-mt 0.12.10,
+compiled from FFmpeg and its bundled libraries with GPL support.
+The cores are licensed under GPL-2.0-or-later. See GPL-2.0.txt.
+Upstream project: https://github.com/ffmpegwasm/ffmpeg.wasm

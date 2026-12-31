@@ -1,0 +1,43 @@
+# Installed dependencies and generated distribution assets
+/node_modules/
+/public/engine/
+/public/licenses/ffmpeg-source/
+/.wrangler/
+/dist/
+
+# Local credentials and environment settings
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.npmrc
+*.pem
+*.key
+
+# Test output and local media
+/coverage/
+/playwright-report/
+/test-results/
+*.mp4
+*.m4v
+*.mov
+*.webm
+*.mkv
+*.avi
+*.asf
+*.wmv
+*.flv
+*.mpg
+*.mpeg
+*.mts
+*.m2ts
+*.wav
+*.mp3
+*.aac
+*.m4a
+
+# Local logs and OS metadata
+*.log
+.DS_Store

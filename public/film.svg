@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 160">
+<defs>
+ <linearGradient id="bg" x2=".25" y2="1"><stop stop-color="#597fff"/><stop offset="1" stop-color="#243dcc"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#87baff"/><stop offset="1" stop-color="#daeaff"/></linearGradient>
+ <pattern id="holes" width="15" height="10" patternUnits="userSpaceOnUse"><rect x="4" y="2" width="8" height="6" rx="1.7" fill="#c7daff"/></pattern>
+ <filter id="shadow" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="1" dy="7" stdDeviation="6" flood-color="#2834a8" flood-opacity=".23"/></filter>
+</defs>
+<ellipse cx="125" cy="80" rx="115" ry="47" transform="rotate(-15 125 80)" stroke="#afc2ff" stroke-dasharray="4 5" fill="none"/>
+<g fill="#6986ff"><path d="M35 28q1 11 11 12-10 1-11 12-1-11-11-12 10-1 11-12M217 95q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9"/><circle cx="197" cy="14" r="3"/><circle cx="26" cy="118" r="3"/></g>
+<g transform="rotate(10 132 80)"><rect x="63" y="27" width="144" height="103" rx="12" fill="#a0b6ff"/><rect x="63" y="27" width="144" height="99" rx="12" fill="#cad8ff" stroke="#fff" stroke-width="2"/></g>
+<g transform="translate(42 25) rotate(-9 76 52)" filter="url(#shadow)">
+<rect width="154" height="111" rx="12" fill="#1e31b1"/>
+<rect width="154" height="107" rx="12" fill="url(#bg)"/>
+<path fill="url(#holes)" d="M10 3h135v10H10zM10 93h135v10H10z" transform="translate(2 2)"/>
+<svg x="7" y="15" width="140" height="76" viewBox="0 0 140 76"><rect width="140" height="76" fill="url(#sky)"/><circle cx="111" cy="20" r="10" fill="#fff1bc"/><path d="M0 65 37 23 85 76H0" fill="#658cff"/><path d="M0 67 19 49 56 76H0M54 76 99 34 140 68V76" fill="#3757de"/><path d="M80 76 140 49V76" fill="#263dc0"/></svg>
+</g>
+<circle cx="121" cy="78" r="26" fill="white" filter="url(#shadow)"/><path d="M115 68q0-2 2-1l16 10q2 1 0 2l-16 10q-2 1-2-1" fill="#4059ee"/>
+</svg>
