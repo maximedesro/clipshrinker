@@ -3,12 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ClipShrinker — Compress video in your browser</title>
-<meta name="description" content="Compress video for the web without uploading files. Trim and compare H.264 MP4 exports, and learn how smaller videos and MP4 loops can speed up your site.">
+<title>Free Online Video Compressor for MP4 | ClipShrinker</title>
+<meta name="description" content="Compress, trim, and resize videos for the web for free. Compare H.264 MP4 exports in your browser. Your video stays on your device.">
 <link rel="canonical" href="https://clipshrinker.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ClipShrinker">
+<meta property="og:title" content="Free Online Video Compressor for MP4 | ClipShrinker">
+<meta property="og:description" content="Compress, trim, and resize videos for the web for free. Compare H.264 MP4 exports in your browser. Your video stays on your device.">
+<meta property="og:url" content="https://clipshrinker.com/">
 <link rel="icon" href="film.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/bricolage-grotesque-latin-v10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://clipshrinker.com/#website",
+      "url": "https://clipshrinker.com/",
+      "name": "ClipShrinker",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://clipshrinker.com/#webpage",
+      "url": "https://clipshrinker.com/",
+      "name": "Free Online Video Compressor for MP4 | ClipShrinker",
+      "description": "Compress, trim, and resize videos for the web for free. Compare H.264 MP4 exports in your browser. Your video stays on your device.",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://clipshrinker.com/#website" },
+      "mainEntity": { "@id": "https://clipshrinker.com/#app" },
+      "hasPart": { "@id": "https://clipshrinker.com/#questions" }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://clipshrinker.com/#app",
+      "url": "https://clipshrinker.com/",
+      "name": "ClipShrinker",
+      "description": "A free browser-based video compressor that exports H.264 MP4 files without uploading your video.",
+      "applicationCategory": "MultimediaApplication",
+      "applicationSubCategory": "Video compression",
+      "browserRequirements": "A modern browser with JavaScript and WebAssembly enabled.",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": 0,
+        "priceCurrency": "USD",
+        "url": "https://clipshrinker.com/"
+      },
+      "featureList": [
+        "On-device H.264 MP4 compression",
+        "Video trimming and playback speed adjustment",
+        "Resolution and frame-rate controls",
+        "Optional audio removal",
+        "Preview and compare compressed versions"
+      ]
+    }
+  ]
+}
+</script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -129,14 +183,68 @@
     <p>Give your video a lightweight poster, set its dimensions to reserve space, and use <code>preload="none"</code> for optional click-to-play clips so the browser can defer downloading the video. Add captions for spoken content and test the published page on a phone. A compact export saves bandwidth, and loading it only when needed keeps it from competing with the rest of the page. <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video">MDN’s HTML video reference</a></p>
   </section>
 
-  <section aria-labelledby="questions-title">
-    <h2 id="questions-title">Video compression questions</h2>
-    <h3>What is the best video format for a website?</h3>
-    <p>H.264 in an MP4 container is a practical default for broad browser playback. MP4 is the file container, and H.264 is the codec that compresses the picture. ClipShrinker exports this combination. <a href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Video_codecs#choosing_a_video_codec">MDN’s guide to choosing a video codec</a></p>
-    <h3>How small should a website video be?</h3>
-    <p>Choose the smallest file that keeps the important details clear at its actual display size. A looping thumbnail and a full-width walkthrough have different needs. Check the result on a mobile connection and use the file size you measure to set a budget for the page.</p>
-    <h3>Can I compress an MP4 without uploading it?</h3>
-    <p>Yes. ClipShrinker downloads the encoder when you choose a file and compresses your video inside the browser. Your original file and the exported MP4 stay on your device.</p>
+  <section id="questions" aria-labelledby="questions-title" itemscope itemtype="https://schema.org/FAQPage" itemid="https://clipshrinker.com/#questions">
+    <h2 id="questions-title" itemprop="name">Video compression questions</h2>
+    <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+      <h3 itemprop="name">What is the best video format for a website?</h3>
+      <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+        <p itemprop="text">H.264 in an MP4 container is a practical default for broad browser playback. MP4 is the file container, and H.264 is the codec that compresses the picture. ClipShrinker exports this combination. <a href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Video_codecs#choosing_a_video_codec">MDN’s guide to choosing a video codec</a></p>
+      </div>
+    </div>
+    <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+      <h3 itemprop="name">How small should a website video be?</h3>
+      <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+        <p itemprop="text">Choose the smallest file that keeps the important details clear at its actual display size. A looping thumbnail and a full-width walkthrough have different needs. Check the result on a mobile connection and use the file size you measure to set a budget for the page.</p>
+      </div>
+    </div>
+    <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+      <h3 itemprop="name">Can I compress an MP4 without uploading it?</h3>
+      <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+        <p itemprop="text">Yes. ClipShrinker downloads the encoder when you choose a file and compresses your video inside the browser. Your original file and the exported MP4 stay on your device.</p>
+      </div>
+    </div>
+    <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+      <h3 itemprop="name">Is ClipShrinker free to use?</h3>
+      <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+        <p itemprop="text">Yes. You can compress, trim, and download videos for free without creating an account.</p>
+      </div>
+    </div>
+    <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+      <h3 itemprop="name">Which video files can I compress or convert?</h3>
+      <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+        <p itemprop="text">ClipShrinker can read MP4, MOV, WebM, MKV, AVI, and animated GIF files, among others. Compatibility depends on the codec inside the file. A file can sometimes be converted even when your browser cannot play its original preview. Successful exports are H.264 MP4 files.</p>
+      </div>
+    </div>
+    <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+      <h3 itemprop="name">Can I make an MP4 smaller without losing quality?</h3>
+      <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+        <p itemprop="text">Re-encoding with ClipShrinker can change fine detail. Start with the Quality priority and keep the original resolution and frame rate if those details matter. Compare the result with Original at the size viewers will see. Trimming unused footage and removing unnecessary audio can save space while preserving more picture detail.</p>
+      </div>
+    </div>
+    <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+      <h3 itemprop="name">Why did my compressed video get bigger?</h3>
+      <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+        <p itemprop="text">The source may already use a low bitrate or a codec that compresses it more efficiently than the chosen H.264 settings. Compare the reported sizes, then try File size, a shorter trim, or a lower resolution if the picture still looks clear. Keep your original if it already suits the page.</p>
+      </div>
+    </div>
+    <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+      <h3 itemprop="name">Why do I see one result for a longer video?</h3>
+      <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+        <p itemprop="text">ClipShrinker makes three versions for a source video of three minutes or less. Longer sources produce one MP4 based on your priority, with a compression strength control in Advanced settings. This is based on the original duration, even when you export a shorter trim.</p>
+      </div>
+    </div>
+    <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+      <h3 itemprop="name">Can I compress a large video on my phone?</h3>
+      <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+        <p itemprop="text">Yes, on supported mobile browsers. The practical limit depends on device memory, the source format, and the export settings. If a job fails, try a shorter trim or lower resolution, or use a desktop browser for demanding footage.</p>
+      </div>
+    </div>
+    <div itemprop="mainEntity" itemscope itemtype="https://schema.org/Question">
+      <h3 itemprop="name">How do I keep text readable in a compressed screen recording?</h3>
+      <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+        <p itemprop="text">Keep enough resolution for the smallest text and start with the Quality priority. Compare a still frame with text and a frame during scrolling. You can use a lower frame rate for mostly static slides if the motion still looks right.</p>
+      </div>
+    </div>
   </section>
   <p><a href="#compressor">Back to the video compressor</a></p>
 </article>
