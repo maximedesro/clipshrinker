@@ -15,6 +15,10 @@ h1,h2,.brand{font-family:"Bricolage Grotesque",-apple-system,BlinkMacSystemFont,
 .brand{font-size:27px;letter-spacing:-1.3px;font-weight:750;margin-right:auto}
 .local{color:#536179;font-size:14px;padding-right:21px;margin-right:10px;border-right:1px solid var(--line)}
 .local i{color:#138565}
+#help{white-space:nowrap}
+.github-link{display:grid;place-items:center;flex:0 0 40px;height:44px;border-radius:9px;color:inherit}
+.github-link svg{fill:currentColor}
+.github-link:hover{background:#eff2ff}
 i svg{width:19px;height:19px}
 button,select,input{font:inherit;color:inherit;cursor:pointer}
 button{background:none;border:0;font-weight:550;font-size:14px;padding:6px 0;justify-content:center}
@@ -124,6 +128,8 @@ progress{margin:20px auto 36px}
  fieldset{margin-top:16px}.options span{height:72px}
  .output-note{flex-direction:column}select,input[type=number]{font-size:16px}
 }
+@media(max-width:400px){nav{gap:6px}}
+@media(max-width:380px){.brand{font-size:21px}.brand svg{width:27px}#help i{display:none}}
 #outputSize,#resourceHint,#error{font-size:13px}
 #outputSize:not(:empty),#resourceHint:not(:empty){margin-top:8px}
 #error:not(:empty){color:#8d3030;margin-bottom:10px}
